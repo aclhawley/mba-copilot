@@ -310,14 +310,15 @@ export default function Home() {
     }
   };
 
-  // Quiz me: the copilot asks five questions on the ticked documents, then grades the
-  // student's reply. It's an ordinary chat message, so the grading sees the questions in
-  // the conversation history.
+  // Quiz me: the copilot asks five questions on the ticked documents, one at a time, grading
+  // each answer before the next. It's an ordinary chat message, so each grading sees the
+  // question in the conversation history.
   const QUIZ_PROMPT =
-    'Quiz me on my ticked documents. Ask me five questions, numbered 1–5, that test the key ' +
-    "ideas, frameworks and numbers in them. Don't give the answers yet: wait for my reply. " +
-    'When I answer, tell me which ones I got right, correct the ones I missed, and cite the ' +
-    'source for each.';
+    'Quiz me on my ticked documents with five questions that test the key ideas, frameworks ' +
+    "and numbers in them. Ask one question at a time, labelled \"Question 1 of 5\" and so on, " +
+    "and don't give the answer: wait for my reply. After each reply, tell me whether I got it " +
+    'right, correct what I missed, cite the source, then ask the next question. After the ' +
+    'fifth, give my score out of 5.';
   const quizOff =
     isLoading || !documentsLoaded || documents.length === 0 || selectedDocIds.length === 0;
 
@@ -922,7 +923,7 @@ export default function Home() {
               title={
                 selectedDocIds.length === 0
                   ? 'Tick at least one document to be quizzed on it'
-                  : 'Five questions on your ticked documents'
+                  : 'Five questions on your ticked documents, one at a time'
               }
             >
               <GraduationCap className="w-5 h-5" />
