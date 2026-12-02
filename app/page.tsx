@@ -5,6 +5,7 @@ import {
   ChevronRight,
   FileText,
   FolderUp,
+  GraduationCap,
   Menu,
   MessageSquarePlus,
   Send,
@@ -251,14 +252,18 @@ export default function Home() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!input.trim() || isLoading) return;
+    await sendMessage(input.trim(), { clearInput: true });
+  };
+
+  // Send one message to the copilot: typed in the box, or from a button such as Quiz me.
+  const sendMessage = async (userMessage: string, { clearInput = false } = {}) => {
+    if (!userMessage || isLoading) return;
     // undefined searches every document, [] none, and null means the document list
     // hasn't loaded, so the ticks can't be honoured yet (see lib/selection.ts).
     const scope = retrievalScope(selectedDocIds, documents.map((d) => d.id), documentsLoaded);
     if (scope === null) return;
 
-    const userMessage = input.trim();
-    setInput('');
+    if (clearInput) setInput('');
     setMessages((prev) => [...prev, { role: 'user', content: userMessage }]);
     setIsLoading(true);
     setError(null);
@@ -304,6 +309,17 @@ export default function Home() {
       setIsLoading(false);
     }
   };
+
+  // Quiz me: the copilot asks five questions on the ticked documents, then grades the
+  // student's reply. It's an ordinary chat message, so the grading sees the questions in
+  // the conversation history.
+  const QUIZ_PROMPT =
+    'Quiz me on my ticked documents. Ask me five questions, numbered 1–5, that test the key ' +
+    "ideas, frameworks and numbers in them. Don't give the answers yet: wait for my reply. " +
+    'When I answer, tell me which ones I got right, correct the ones I missed, and cite the ' +
+    'source for each.';
+  const quizOff =
+    isLoading || !documentsLoaded || documents.length === 0 || selectedDocIds.length === 0;
 
   const processFiles = useCallback(async (files: File[]) => {
     if (files.length === 0) return;
@@ -899,6 +915,19 @@ export default function Home() {
                 )}
               </div>
             </div>
+            <button
+              onClick={() => sendMessage(QUIZ_PROMPT)}
+              disabled={quizOff}
+              className="flex items-center gap-2 px-3 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              title={
+                selectedDocIds.length === 0
+                  ? 'Tick at least one document to be quizzed on it'
+                  : 'Five questions on your ticked documents'
+              }
+            >
+              <GraduationCap className="w-5 h-5" />
+              <span className="hidden sm:inline">Quiz me</span>
+            </button>
             <button
               onClick={handleNewChat}
               className="p-2 hover:bg-slate-100 rounded-lg transition-colors"
